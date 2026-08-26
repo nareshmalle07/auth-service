@@ -1,5 +1,7 @@
 package com.amazon.auth.controller;
 
+import com.amazon.auth.dto.LoginRequest;
+import com.amazon.auth.dto.LoginResponse;
 import com.amazon.auth.dto.RegisterRequest;
 import com.amazon.auth.entity.User;
 import com.amazon.auth.service.AuthService;
@@ -23,5 +25,11 @@ public class AuthController {
 
         authService.register(registerRequest);
         return ResponseEntity.ok("user registered");
+    }
+
+    @PostMapping("login")
+    public ResponseEntity<String> login(@RequestBody LoginRequest loginRequest){
+        LoginResponse loginResponse=authService.login(loginRequest);
+        return ResponseEntity.ok(loginResponse.toString());
     }
 }

@@ -1,5 +1,7 @@
 package com.amazon.auth.service;
 
+import com.amazon.auth.dto.LoginRequest;
+import com.amazon.auth.dto.LoginResponse;
 import com.amazon.auth.dto.RegisterRequest;
 import com.amazon.auth.entity.User;
 import com.amazon.auth.repository.UserRepository;
@@ -11,11 +13,13 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JWTService jwtService;
 
-    public AuthService(UserRepository userRepository,PasswordEncoder passwordEncoder)
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JWTService jwtService)
     {
         this.userRepository=userRepository;
         this.passwordEncoder=passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     public User register(RegisterRequest registerRequest){
@@ -43,5 +47,25 @@ public class AuthService {
 
         return userRepository.save(user) ;
     }
+
+    public LoginResponse login(LoginRequest loginRequest)
+    {
+        User user= userRepository.findByUsername(loginRequest.getUsername()).orElseThrow(() -> new RuntimeException("User not found"));
+
+        boolean passwordMatchs= passwordEncoder.matches(
+                                                        loginRequest.getPassword(),
+                                                        user.getPassword());
+        if(!passwordMatchs){
+            throw new RuntimeException("Username and password doesn't match");
+        }
+
+        String token= jwtService.generateToken(user.getUsername(),user.getRole());
+
+        LoginResponse loginResponse=new LoginResponse();
+        loginResponse.setToken(token);
+
+        return loginResponse;
+    }
+
 
 }
